@@ -179,6 +179,10 @@ class PopupPropsMultiSelection<T> extends PopupProps<T> {
 
   final TextDirection textDirection;
 
+  final bool showSelectAll;
+  
+  final SelectAllProps selectAllProps;
+
   const PopupPropsMultiSelection._({
     super.mode = Mode.menu,
     super.fit = FlexFit.tight,
@@ -210,6 +214,8 @@ class PopupPropsMultiSelection<T> extends PopupProps<T> {
     this.selectionWidget,
     this.validationWidgetBuilder,
     this.textDirection = TextDirection.ltr,
+    this.showSelectAll = false,
+    this.selectAllProps = const SelectAllProps(),
   }) : super._();
 
   const PopupPropsMultiSelection.menu({
@@ -239,6 +245,8 @@ class PopupPropsMultiSelection<T> extends PopupProps<T> {
     this.selectionWidget,
     this.validationWidgetBuilder,
     this.textDirection = TextDirection.ltr,
+    this.showSelectAll = false,
+    this.selectAllProps = const SelectAllProps(),
   }) : super.menu();
 
   const PopupPropsMultiSelection.dialog({
@@ -272,6 +280,8 @@ class PopupPropsMultiSelection<T> extends PopupProps<T> {
     this.selectionWidget,
     this.validationWidgetBuilder,
     this.textDirection = TextDirection.ltr,
+    this.showSelectAll = false,
+    this.selectAllProps = const SelectAllProps(),
   }) : super.dialog();
 
   const PopupPropsMultiSelection.modalBottomSheet({
@@ -301,6 +311,8 @@ class PopupPropsMultiSelection<T> extends PopupProps<T> {
     this.selectionWidget,
     this.validationWidgetBuilder,
     this.textDirection = TextDirection.ltr,
+    this.showSelectAll = false,
+    this.selectAllProps = const SelectAllProps(),
   }) : super.modalBottomSheet();
 
   PopupPropsMultiSelection.from(PopupProps<T> popupProps)
@@ -334,5 +346,7 @@ class PopupPropsMultiSelection<T> extends PopupProps<T> {
         selectionWidget: null,
         validationWidgetBuilder: null,
         textDirection: TextDirection.ltr,
+        showSelectAll: false,
+        selectAllProps: const SelectAllProps(),
       );
 }

@@ -16,23 +16,25 @@ class AnimeModel {
 class AnimeDataModel {
   int? malId;
   String? title;
+  String? type;
 
   AnimeDataModel({
     this.malId,
     this.title,
+    this.type,
   });
 
   AnimeDataModel.fromJson(Map<String, dynamic> json) {
     malId = json['mal_id'];
     title = json['title'];
+    type = json['type'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['mal_id'] = malId;
+    data['type'] = type;
     data['title'] = title;
     return data;
   }
-
-  fromJson(Map<String, dynamic> json) => AnimeDataModel.fromJson(json);
 }

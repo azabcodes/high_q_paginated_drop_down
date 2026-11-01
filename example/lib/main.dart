@@ -2,6 +2,7 @@ import 'package:example/core/components/empty_data_example.dart';
 import 'package:example/core/components/multi_select_example.dart';
 import 'package:example/core/components/multi_select_paginated_example.dart';
 import 'package:example/core/model/anime_model.dart';
+import 'package:example/core/components/grouped_multi_select_example.dart';
 import 'package:example/core/components/single_paginated_example.dart';
 import 'package:example/core/components/single_select_example.dart';
 import 'package:flutter/foundation.dart';
@@ -13,7 +14,7 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +50,7 @@ class MyApp extends StatelessWidget {
 }
 
 class HomePage extends StatelessWidget {
-  HomePage({Key? key}) : super(key: key);
+  HomePage({super.key});
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final HighQPaginatedDropdownController<AnimeDataModel> searchableDropdownController1 =
@@ -59,6 +60,7 @@ class HomePage extends StatelessWidget {
   final HighQPaginatedDropdownController<AnimeDataModel> emptyDataController =
       HighQPaginatedDropdownController<AnimeDataModel>();
   final MultiSelectController<AnimeDataModel> multiSelectController = MultiSelectController<AnimeDataModel>();
+  final MultiSelectController<AnimeDataModel> groupedMultiSelectController = MultiSelectController<AnimeDataModel>();
   final MultiSelectController<AnimeDataModel> multiSelectPaginatedController = MultiSelectController<AnimeDataModel>();
 
   @override
@@ -85,6 +87,7 @@ class HomePage extends StatelessWidget {
               SinglePaginatedExample(controller: searchableDropdownController1),
               SingleSelectExample(controller: singleSelectController),
               MultiSelectExample(controller: multiSelectController),
+              GroupedMultiSelectExample(controller: groupedMultiSelectController),
               MultiSelectPaginatedExample(controller: multiSelectPaginatedController),
               MaterialButton(
                 onPressed: () {
@@ -98,6 +101,7 @@ class HomePage extends StatelessWidget {
                           'Paginated: ${searchableDropdownController1.selectedItem.value?.value?.title}\n'
                           'Single: ${singleSelectController.selectedItem.value?.value?.title}\n'
                           'Multi: ${multiSelectController.selectedItems.length}\n'
+                          'Grouped: ${groupedMultiSelectController.selectedItems.length}\n'
                           'Multi Paginated: ${multiSelectPaginatedController.selectedItems.length}',
                         ),
                         behavior: SnackBarBehavior.floating,

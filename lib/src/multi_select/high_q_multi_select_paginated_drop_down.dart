@@ -13,6 +13,8 @@ class HighQMultiSelectPaginatedDropDown<T> extends StatefulWidget {
   final Widget? loadingWidget;
   final DropdownButtonProps dropdownButtonProps;
   final ValidatorProps<T> validatorProps;
+  final SelectionLimitProps selectionLimitProps;
+  final GroupProps<T> groupProps;
   final PopupPropsMultiSelection<T> popupProps;
   final MethodLogicProps<T> methodLogicProps;
   final String moreText;
@@ -31,6 +33,7 @@ class HighQMultiSelectPaginatedDropDown<T> extends StatefulWidget {
   // Pagination props
   final Future<List<T>> Function(int page, String? filter)? paginatedRequest;
   final int requestItemCount;
+  final bool enableCache;
 
   final SearchProps searchProps;
   final StyleProps styleProps;
@@ -47,6 +50,8 @@ class HighQMultiSelectPaginatedDropDown<T> extends StatefulWidget {
     this.clearButtonProps = const ClearButtonProps(),
     this.dropdownButtonProps = const DropdownButtonProps(),
     this.confirmButtonProps = const ConfirmButtonProps(),
+    this.selectionLimitProps = const SelectionLimitProps(),
+    this.groupProps = const GroupProps(),
     this.cancelButtonProps,
     this.selectedItemDecorationPros = const SelectedItemDecorationPros(),
     this.itemsLogicProps = const ItemsLogicProps(),
@@ -57,6 +62,7 @@ class HighQMultiSelectPaginatedDropDown<T> extends StatefulWidget {
     this.enabled = true,
     this.paginatedRequest,
     this.requestItemCount = 15,
+    this.enableCache = false,
     this.searchProps = const SearchProps(),
     this.styleProps = const StyleProps(),
   }) : assert(
@@ -481,10 +487,13 @@ class HighQMultiSelectPaginatedDropDownState<T> extends State<HighQMultiSelectPa
       clearButtonProps: widget.clearButtonProps,
       loadingWidget: widget.loadingWidget,
       clearAllSelected: clearAllSelected,
+      selectionLimitProps: widget.selectionLimitProps,
+      groupProps: widget.groupProps,
       onChanged: _handleOnChangeSelectedItems,
       // Pagination
       paginatedRequest: widget.paginatedRequest,
       requestItemCount: widget.requestItemCount,
+      enableCache: widget.enableCache,
     );
   }
 

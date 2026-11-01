@@ -7,9 +7,11 @@ class PaginatedRequestProps<T> {
   )?
   paginatedRequest;
   final int? requestItemCount;
+  final bool enableCache;
 
   const PaginatedRequestProps({
     this.paginatedRequest,
-    this.requestItemCount,
+    this.requestItemCount = 10,
+    this.enableCache = false,
   });
 }

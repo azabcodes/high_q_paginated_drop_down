@@ -1,13 +1,17 @@
 # High Q Paginated DropDown
 
-A comprehensive Flutter package that handles pagination, search, and validation in DropDowns. It supports both single and multi-selection modes, with extensive customization options.
+A comprehensive Flutter package that handles pagination, search, validation, and grouping in DropDowns. It supports both single and multi-selection modes, with extensive customization options.
 
 ## Features
 
-- **Pagination Support**: Efficiently handle large lists with pagination.
-- **Searchable**: Built-in search functionality to filter items.
+- **Pagination Support**: Efficiently handle large lists with pagination and offline caching.
+- **Searchable**: Built-in search functionality to filter items, with optimized debouncing.
 - **Single & Multi Select**: Support for selecting one or multiple items.
+- **Select All / Clear All**: Built-in tools for managing multi-select dropdowns.
+- **Grouped Items**: Categorize your items efficiently with headers right out-of-the-box.
+- **Selection Limits**: Define the maximum number of selections in multi-select dropdowns.
 - **Form Integration**: Works seamlessly with Flutter's `Form` widget for validation.
+- **Keyboard Navigation**: Navigate the dropdown and select items using arrow keys and the Enter key.
 - **Highly Customizable**: Customize icons, decorations, builders, and more.
 - **Async Loading**: Support for fetching data asynchronously.
 
@@ -41,6 +45,14 @@ This package provides a unified widget `HighQDropDown`. You can use the main con
 > - `HighQPaginatedDropdown`: Equivalent to `HighQDropDown.paginated()`.
 > - `HighQMultiSelectDropDown`: Equivalent to `HighQDropDown.multiSelect()`.
 > - `HighQMultiSelectPaginatedDropDown`: Equivalent to `HighQDropDown.paginatedMultiSelect()`.
+
+## What's New?
+
+- **Max Selection Limits**: Pass `SelectionLimitProps(maxSelectableItems: 3, onMaxSelectionReached: () => ...)` to restrict multi-select.
+- **Grouped Items**: Pass `GroupProps(groupBy: (item) => item.category, showGroups: true)` to automatically group elements with headers!
+- **Form Validation**: `validatorProps: SingleValidatorProps(validator: (val) { ... })` works natively with `Form`.
+- **Intelligent Caching**: Set `enableCache: true` on paginated requests to drastically reduce API calls when searching and scrolling.
+- **Select All**: Easily add a 'Select All' button with `PopupPropsMultiSelection(showSelectAll: true)`.
 
 <table>
   <tr>

@@ -18,9 +18,13 @@ class HighQPaginatedDropdownController<T> {
   final GlobalKey key = GlobalKey();
   final ValueNotifier<List<MenuItemModel<T>>?> paginatedItemList = ValueNotifier<List<MenuItemModel<T>>?>(null);
   final ValueNotifier<MenuItemModel<T>?> selectedItem = ValueNotifier<MenuItemModel<T>?>(null);
+  final ValueNotifier<int> highlightedIndex = ValueNotifier<int>(-1);
   final ValueNotifier<HighQPaginatedDropdownStatus> status = ValueNotifier<HighQPaginatedDropdownStatus>(
     HighQPaginatedDropdownStatus.initial,
   );
+
+  bool enableCache = false;
+  final Map<String, List<MenuItemModel<T>>> _cache = {};
 
   Future<List<MenuItemModel<T>>?> Function(int page, String? key)? paginatedRequest;
 
@@ -49,12 +53,32 @@ class HighQPaginatedDropdownController<T> {
     }
     if (!_hasMoreData) return;
     status.value = HighQPaginatedDropdownStatus.busy;
+
+    final cacheKey = '${searchText ?? ""}__$page';
+    if (enableCache && _cache.containsKey(cacheKey)) {
+      final cachedData = _cache[cacheKey]!;
+      if (isNewSearch) {
+        paginatedItemList.value = cachedData;
+      } else {
+        paginatedItemList.value = (paginatedItemList.value ?? []) + cachedData;
+      }
+      if (cachedData.isEmpty || cachedData.length < requestItemCount) {
+        _hasMoreData = false;
+      }
+      status.value = HighQPaginatedDropdownStatus.loaded;
+      return;
+    }
+
     final response = await paginatedRequest!(page, searchText);
     if (response is! List<MenuItemModel<T>>) return;
 
+    if (enableCache) {
+      _cache[cacheKey] = List.from(response);
+    }
+
     paginatedItemList.value ??= [];
     paginatedItemList.value = paginatedItemList.value! + response;
-    if (response.length < requestItemCount) {
+    if (response.isEmpty || response.length < requestItemCount) {
       _hasMoreData = false;
     } else {
       _page = _page + 1;
@@ -81,5 +105,6 @@ class HighQPaginatedDropdownController<T> {
     selectedItem.dispose();
     status.dispose();
     searchedItems.dispose();
+    highlightedIndex.dispose();
   }
 }

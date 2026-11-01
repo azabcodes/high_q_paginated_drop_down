@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import '../../../high_q_paginated_drop_down.dart';
 
@@ -24,6 +25,8 @@ class SelectionWidget<T> extends StatefulWidget {
   final CancelButtonProps? cancelButtonProps;
   final Widget Function(VoidCallback onPressed)? confirmButtonBuilder;
   final Widget? loadingWidget;
+  final SelectionLimitProps selectionLimitProps;
+  final GroupProps<T> groupProps;
 
   const SelectionWidget({
     super.key,
@@ -43,6 +46,8 @@ class SelectionWidget<T> extends StatefulWidget {
     this.confirmButtonStyle,
     this.cancelButtonProps,
     this.confirmButtonBuilder,
+    this.selectionLimitProps = const SelectionLimitProps(),
+    this.groupProps = const GroupProps(),
     this.itemAsString,
     this.filterFn,
     this.compareFn,
@@ -63,6 +68,9 @@ class SelectionWidgetState<T> extends State<SelectionWidget<T>> {
 
   List<T> get _selectedItems => _selectedItemsNotifier.value;
   Timer? _debounce;
+
+  // Keyboard navigation
+  int _highlightedIndex = -1;
 
   void searchBoxControllerListener() {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
@@ -132,6 +140,7 @@ class SelectionWidgetState<T> extends State<SelectionWidget<T>> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             _searchField(),
+            _selectAllWidget(),
             _favoriteItemsWidget(),
             Flexible(
               fit: widget.popupProps.fit,
@@ -181,7 +190,9 @@ class SelectionWidgetState<T> extends State<SelectionWidget<T>> {
                           addAutomaticKeepAlives: widget.popupProps.listViewProps.addAutomaticKeepAlives,
                           addRepaintBoundaries: widget.popupProps.listViewProps.addRepaintBoundaries,
                           addSemanticIndexes: widget.popupProps.listViewProps.addSemanticIndexes,
-                          cacheExtent: widget.popupProps.listViewProps.cacheExtent,
+                          scrollCacheExtent: widget.popupProps.listViewProps.scrollCacheExtent != null
+                              ? ScrollCacheExtent.pixels(widget.popupProps.listViewProps.scrollCacheExtent!)
+                              : null,
                           semanticChildCount: widget.popupProps.listViewProps.semanticChildCount,
                           dragStartBehavior: widget.popupProps.listViewProps.dragStartBehavior,
                           keyboardDismissBehavior: widget.popupProps.listViewProps.keyboardDismissBehavior,
@@ -190,7 +201,54 @@ class SelectionWidgetState<T> extends State<SelectionWidget<T>> {
                           itemCount: snapshot.data!.length,
                           itemBuilder: (context, index) {
                             var item = snapshot.data![index];
-                            return _itemWidgetMultiSelection(item);
+                            Widget itemWidget = _itemWidgetMultiSelection(item);
+
+                            if (widget.groupProps.showGroups && widget.groupProps.groupBy != null) {
+                              final groupName = widget.groupProps.groupBy!(item);
+
+                              bool isFirstInGroup = index == 0;
+                              if (!isFirstInGroup) {
+                                final prevItem = snapshot.data![index - 1];
+                                isFirstInGroup = widget.groupProps.groupBy!(prevItem) != groupName;
+                              }
+
+                              if (isFirstInGroup) {
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (widget.groupProps.groupHeaderBuilder != null)
+                                      widget.groupProps.groupHeaderBuilder!(context, groupName)
+                                    else
+                                      Padding(
+                                        padding:
+                                            widget.groupProps.groupHeaderPadding ??
+                                            const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                                        child: Text(
+                                          groupName,
+                                          style:
+                                              widget.groupProps.groupHeaderStyle ??
+                                              const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.grey,
+                                              ),
+                                        ),
+                                      ),
+                                    Container(
+                                      color: _highlightedIndex == index
+                                          ? Theme.of(context).highlightColor
+                                          : Colors.transparent,
+                                      child: itemWidget,
+                                    ),
+                                  ],
+                                );
+                              }
+                            }
+
+                            return Container(
+                              color: _highlightedIndex == index ? Theme.of(context).highlightColor : Colors.transparent,
+                              child: itemWidget,
+                            );
                           },
                         ),
                       );
@@ -554,67 +612,138 @@ class SelectionWidgetState<T> extends State<SelectionWidget<T>> {
         if (widget.popupProps.showSearchBox)
           Padding(
             padding: widget.popupProps.searchFieldProps.padding,
-            child: DefaultTextEditingShortcuts(
-              child: Shortcuts(
-                shortcuts: const <ShortcutActivator, Intent>{
-                  SingleActivator(LogicalKeyboardKey.space): DoNothingAndStopPropagationTextIntent(),
-                },
-                child: TextFormField(
-                  onChanged: widget.popupProps.textFieldOnChanged,
-                  enableIMEPersonalizedLearning: searchFieldProps.enableIMEPersonalizedLearning,
-                  clipBehavior: searchFieldProps.clipBehavior,
-                  style: searchFieldProps.style,
-                  controller: searchBoxController,
-                  focusNode: searchFieldProps.focusNode,
-                  autofocus: searchFieldProps.autofocus,
-                  decoration: searchFieldProps.decoration,
-                  keyboardType: searchFieldProps.keyboardType,
-                  textInputAction: searchFieldProps.textInputAction,
-                  textCapitalization: searchFieldProps.textCapitalization,
-                  strutStyle: searchFieldProps.strutStyle,
-                  textAlign: searchFieldProps.textAlign,
-                  textAlignVertical: searchFieldProps.textAlignVertical,
-                  textDirection: searchFieldProps.textDirection,
-                  readOnly: searchFieldProps.readOnly,
-                  contextMenuBuilder: searchFieldProps.contextMenuBuilder,
-                  showCursor: searchFieldProps.showCursor,
-                  obscuringCharacter: searchFieldProps.obscuringCharacter,
-                  obscureText: searchFieldProps.obscureText,
-                  autocorrect: searchFieldProps.autocorrect,
-                  smartDashesType: searchFieldProps.smartDashesType,
-                  smartQuotesType: searchFieldProps.smartQuotesType,
-                  enableSuggestions: searchFieldProps.enableSuggestions,
-                  maxLines: searchFieldProps.maxLines,
-                  minLines: searchFieldProps.minLines,
-                  expands: searchFieldProps.expands,
-                  maxLengthEnforcement: searchFieldProps.maxLengthEnforcement,
-                  maxLength: searchFieldProps.maxLength,
-                  onAppPrivateCommand: searchFieldProps.onAppPrivateCommand,
-                  inputFormatters: searchFieldProps.inputFormatters,
-                  enabled: searchFieldProps.enabled,
-                  cursorWidth: searchFieldProps.cursorWidth,
-                  cursorHeight: searchFieldProps.cursorHeight,
-                  cursorRadius: searchFieldProps.cursorRadius,
-                  cursorColor: searchFieldProps.cursorColor,
-                  selectionHeightStyle: searchFieldProps.selectionHeightStyle,
-                  selectionWidthStyle: searchFieldProps.selectionWidthStyle,
-                  keyboardAppearance: searchFieldProps.keyboardAppearance,
-                  scrollPadding: searchFieldProps.scrollPadding,
-                  dragStartBehavior: searchFieldProps.dragStartBehavior,
-                  enableInteractiveSelection: widget.popupProps.searchFieldProps.enableInteractiveSelection,
-                  selectionControls: searchFieldProps.selectionControls,
-                  onTap: searchFieldProps.onTap,
-                  mouseCursor: searchFieldProps.mouseCursor,
-                  buildCounter: searchFieldProps.buildCounter,
-                  scrollController: searchFieldProps.scrollController,
-                  scrollPhysics: searchFieldProps.scrollPhysics,
-                  autofillHints: searchFieldProps.autofillHints,
-                  restorationId: searchFieldProps.restorationId,
+            child: Actions(
+              actions: <Type, Action<Intent>>{
+                ArrowUpIntent: CallbackAction<ArrowUpIntent>(
+                  onInvoke: (intent) {
+                    if (_highlightedIndex > 0) {
+                      setState(() {
+                        _highlightedIndex--;
+                      });
+                    }
+                    return null;
+                  },
+                ),
+                ArrowDownIntent: CallbackAction<ArrowDownIntent>(
+                  onInvoke: (intent) {
+                    if (_highlightedIndex < _currentShowedItems.length - 1) {
+                      setState(() {
+                        _highlightedIndex++;
+                      });
+                    }
+                    return null;
+                  },
+                ),
+                EnterIntent: CallbackAction<EnterIntent>(
+                  onInvoke: (intent) {
+                    if (_highlightedIndex >= 0 && _highlightedIndex < _currentShowedItems.length) {
+                      _handleSelectedItem(_currentShowedItems[_highlightedIndex]);
+                    }
+                    return null;
+                  },
+                ),
+              },
+              child: DefaultTextEditingShortcuts(
+                child: Shortcuts(
+                  shortcuts: const <ShortcutActivator, Intent>{
+                    SingleActivator(LogicalKeyboardKey.space): DoNothingAndStopPropagationTextIntent(),
+                    SingleActivator(LogicalKeyboardKey.arrowUp): ArrowUpIntent(),
+                    SingleActivator(LogicalKeyboardKey.arrowDown): ArrowDownIntent(),
+                    SingleActivator(LogicalKeyboardKey.enter): EnterIntent(),
+                  },
+                  child: TextFormField(
+                    onChanged: widget.popupProps.textFieldOnChanged,
+                    enableIMEPersonalizedLearning: searchFieldProps.enableIMEPersonalizedLearning,
+                    clipBehavior: searchFieldProps.clipBehavior,
+                    style: searchFieldProps.style,
+                    controller: searchBoxController,
+                    focusNode: searchFieldProps.focusNode,
+                    autofocus: searchFieldProps.autofocus,
+                    decoration: searchFieldProps.decoration,
+                    keyboardType: searchFieldProps.keyboardType,
+                    textInputAction: searchFieldProps.textInputAction,
+                    textCapitalization: searchFieldProps.textCapitalization,
+                    strutStyle: searchFieldProps.strutStyle,
+                    textAlign: searchFieldProps.textAlign,
+                    textAlignVertical: searchFieldProps.textAlignVertical,
+                    textDirection: searchFieldProps.textDirection,
+                    readOnly: searchFieldProps.readOnly,
+                    contextMenuBuilder: searchFieldProps.contextMenuBuilder,
+                    showCursor: searchFieldProps.showCursor,
+                    obscuringCharacter: searchFieldProps.obscuringCharacter,
+                    obscureText: searchFieldProps.obscureText,
+                    autocorrect: searchFieldProps.autocorrect,
+                    smartDashesType: searchFieldProps.smartDashesType,
+                    smartQuotesType: searchFieldProps.smartQuotesType,
+                    enableSuggestions: searchFieldProps.enableSuggestions,
+                    maxLines: searchFieldProps.maxLines,
+                    minLines: searchFieldProps.minLines,
+                    expands: searchFieldProps.expands,
+                    maxLengthEnforcement: searchFieldProps.maxLengthEnforcement,
+                    maxLength: searchFieldProps.maxLength,
+                    onAppPrivateCommand: searchFieldProps.onAppPrivateCommand,
+                    inputFormatters: searchFieldProps.inputFormatters,
+                    enabled: searchFieldProps.enabled,
+                    cursorWidth: searchFieldProps.cursorWidth,
+                    cursorHeight: searchFieldProps.cursorHeight,
+                    cursorRadius: searchFieldProps.cursorRadius,
+                    cursorColor: searchFieldProps.cursorColor,
+                    selectionHeightStyle: searchFieldProps.selectionHeightStyle,
+                    selectionWidthStyle: searchFieldProps.selectionWidthStyle,
+                    keyboardAppearance: searchFieldProps.keyboardAppearance,
+                    scrollPadding: searchFieldProps.scrollPadding,
+                    dragStartBehavior: searchFieldProps.dragStartBehavior,
+                    enableInteractiveSelection: widget.popupProps.searchFieldProps.enableInteractiveSelection,
+                    selectionControls: searchFieldProps.selectionControls,
+                    onTap: searchFieldProps.onTap,
+                    mouseCursor: searchFieldProps.mouseCursor,
+                    buildCounter: searchFieldProps.buildCounter,
+                    scrollController: searchFieldProps.scrollController,
+                    scrollPhysics: searchFieldProps.scrollPhysics,
+                    autofillHints: searchFieldProps.autofillHints,
+                    restorationId: searchFieldProps.restorationId,
+                  ),
                 ),
               ),
             ),
           ),
       ],
+    );
+  }
+
+  Widget _selectAllWidget() {
+    if (!widget.popupProps.showSelectAll) return const SizedBox.shrink();
+
+    final props = widget.popupProps.selectAllProps;
+    if (!props.isVisible) return const SizedBox.shrink();
+
+    final isAllSelected = isAllItemSelected;
+    final text = isAllSelected ? props.unselectAllText : props.selectAllText;
+
+    if (props.builder != null) {
+      return props.builder!(context, isAllSelected, () {
+        if (isAllSelected) {
+          deselectAllItems();
+        } else {
+          selectAllItems();
+        }
+      });
+    }
+
+    return Padding(
+      padding: props.padding ?? const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+      child: CheckboxListTile(
+        title: Text(text, style: props.textStyle),
+        value: isAllSelected,
+        controlAffinity: ListTileControlAffinity.leading,
+        onChanged: (val) {
+          if (isAllSelected) {
+            deselectAllItems();
+          } else {
+            selectAllItems();
+          }
+        },
+      ),
     );
   }
 
@@ -691,6 +820,14 @@ class SelectionWidgetState<T> extends State<SelectionWidget<T>> {
         popupProps.onItemRemoved!(_selectedItems, newSelectedItem);
       }
     } else {
+      if (widget.selectionLimitProps.maxSelectableItems != null &&
+          _selectedItems.length >= widget.selectionLimitProps.maxSelectableItems!) {
+        widget.selectionLimitProps.onMaxSelectionReached?.call(
+          context,
+          widget.selectionLimitProps.maxSelectableItems!,
+        );
+        return;
+      }
       _selectedItemsNotifier.value = List.from(_selectedItems)..add(newSelectedItem);
       if (popupProps.onItemAdded != null) {
         popupProps.onItemAdded!(_selectedItems, newSelectedItem);
@@ -743,10 +880,18 @@ class SelectionWidgetState<T> extends State<SelectionWidget<T>> {
     var popupProps = widget.popupProps;
     List<T> newSelectedItems = _selectedItems;
     for (var i in itemsToSelect) {
-      if (!_isSelectedItem(i) /*check if the item is already selected*/ && !_isDisabled(i) /*escape disabled items*/ ) {
+      if (!_isSelectedItem(i) && !_isDisabled(i)) {
+        if (widget.selectionLimitProps.maxSelectableItems != null &&
+            newSelectedItems.length >= widget.selectionLimitProps.maxSelectableItems!) {
+          widget.selectionLimitProps.onMaxSelectionReached?.call(
+            context,
+            widget.selectionLimitProps.maxSelectableItems!,
+          );
+          break;
+        }
         newSelectedItems.add(i);
         if (popupProps.onItemAdded != null) {
-          popupProps.onItemAdded!(_selectedItems, i);
+          popupProps.onItemAdded!(newSelectedItems, i);
         }
       }
     }

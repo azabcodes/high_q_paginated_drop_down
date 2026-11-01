@@ -5,7 +5,7 @@ import 'package:high_q_paginated_drop_down/high_q_paginated_drop_down.dart';
 class EmptyDataExample extends StatefulWidget {
   final HighQPaginatedDropdownController<AnimeDataModel> controller;
 
-  const EmptyDataExample({Key? key, required this.controller}) : super(key: key);
+  const EmptyDataExample({super.key, required this.controller});
 
   @override
   State<EmptyDataExample> createState() => _EmptyDataExampleState();

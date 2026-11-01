@@ -16,6 +16,9 @@ class HighQDropDown<T> extends StatelessWidget {
     IconProps iconProps = const IconProps(),
     StyleProps styleProps = const StyleProps(),
     BuilderProps<T> builderProps = const BuilderProps(),
+    SingleValidatorProps<T> validatorProps = const SingleValidatorProps(),
+    GroupProps<T> groupProps = const GroupProps(),
+    FormFieldSetter<T>? onSaved,
   }) : _delegate = HighQSingleDropDown<T>(
          key: key,
          items: items,
@@ -28,6 +31,9 @@ class HighQDropDown<T> extends StatelessWidget {
          iconProps: iconProps,
          styleProps: styleProps,
          builderProps: builderProps,
+         validatorProps: validatorProps,
+         groupProps: groupProps,
+         onSaved: onSaved,
        ),
        super(key: null);
 
@@ -43,6 +49,9 @@ class HighQDropDown<T> extends StatelessWidget {
     IconProps iconProps = const IconProps(),
     StyleProps styleProps = const StyleProps(),
     BuilderProps<T> builderProps = const BuilderProps(),
+    SingleValidatorProps<T> validatorProps = const SingleValidatorProps(),
+    GroupProps<T> groupProps = const GroupProps(),
+    FormFieldSetter<T>? onSaved,
   }) : _delegate = HighQPaginatedDropdown<T>(
          key: key,
          requestProps: requestProps,
@@ -55,6 +64,9 @@ class HighQDropDown<T> extends StatelessWidget {
          iconProps: iconProps,
          styleProps: styleProps,
          builderProps: builderProps,
+         validatorProps: validatorProps,
+         groupProps: groupProps,
+         onSaved: onSaved,
        ),
        super(key: null);
 
@@ -80,6 +92,8 @@ class HighQDropDown<T> extends StatelessWidget {
     bool enabled = true,
     SearchProps searchProps = const SearchProps(),
     StyleProps styleProps = const StyleProps(),
+    GroupProps<T> groupProps = const GroupProps(),
+    SelectionLimitProps selectionLimitProps = const SelectionLimitProps(),
   }) : _delegate = HighQMultiSelectDropDown<T>(
          key: key,
          itemsLogicProps: itemsLogicProps,
@@ -102,6 +116,8 @@ class HighQDropDown<T> extends StatelessWidget {
          enabled: enabled,
          searchProps: searchProps,
          styleProps: styleProps,
+         groupProps: groupProps,
+         selectionLimitProps: selectionLimitProps,
        ),
        super(key: null);
 
@@ -129,6 +145,8 @@ class HighQDropDown<T> extends StatelessWidget {
     bool enabled = true,
     SearchProps searchProps = const SearchProps(),
     StyleProps styleProps = const StyleProps(),
+    GroupProps<T> groupProps = const GroupProps(),
+    SelectionLimitProps selectionLimitProps = const SelectionLimitProps(),
   }) : _delegate = HighQMultiSelectPaginatedDropDown<T>(
          key: key,
          paginatedRequest: paginatedRequest,
@@ -153,6 +171,8 @@ class HighQDropDown<T> extends StatelessWidget {
          enabled: enabled,
          searchProps: searchProps,
          styleProps: styleProps,
+         groupProps: groupProps,
+         selectionLimitProps: selectionLimitProps,
        ),
        super(key: null);
 

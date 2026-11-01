@@ -13,6 +13,9 @@ class HighQPaginatedDropdown<T> extends StatefulWidget {
   final StyleProps styleProps;
   final BuilderProps<T> builderProps;
   final PaginatedRequestProps<T> requestProps;
+  final SingleValidatorProps<T> validatorProps;
+  final GroupProps<T> groupProps;
+  final FormFieldSetter<T>? onSaved;
 
   const HighQPaginatedDropdown({
     super.key,
@@ -26,6 +29,9 @@ class HighQPaginatedDropdown<T> extends StatefulWidget {
     this.iconProps = const IconProps(),
     this.styleProps = const StyleProps(),
     this.builderProps = const BuilderProps(),
+    this.validatorProps = const SingleValidatorProps(),
+    this.groupProps = const GroupProps(),
+    this.onSaved,
   });
 
   @override
@@ -95,16 +101,32 @@ class _HighQPaginatedDropdownState<T> extends State<HighQPaginatedDropdown<T>> {
       shape: widget.styleProps.shape,
       scrollPhysics: widget.styleProps.scrollPhysics,
       listViewPadding: widget.styleProps.listViewPadding,
+      groupProps: widget.groupProps,
       ///////////////////////////////////////
       trailingIcon: widget.iconProps.trailingIcon,
       trailingClearIcon: widget.iconProps.trailingClearIcon,
       hasTrailingClearIcon: widget.iconProps.hasTrailingClearIcon,
     );
 
-    return SizedBox(
-      key: dropdownController.key,
-      width: widget.styleProps.width ?? MediaQuery.of(context).size.width,
-      child: widget.styleProps.backgroundDecoration?.call(dropdownWidget) ?? dropdownWidget,
+    return FormField<T>(
+      initialValue: widget.initialFutureValue?.value,
+      validator: widget.validatorProps.validator,
+      autovalidateMode: widget.validatorProps.autoValidateMode,
+      onSaved: widget.onSaved,
+      builder: (FormFieldState<T> state) {
+        return InputDecorator(
+          decoration: InputDecoration(
+            border: InputBorder.none,
+            contentPadding: EdgeInsets.zero,
+            errorText: state.errorText,
+          ),
+          child: SizedBox(
+            key: dropdownController.key,
+            width: widget.styleProps.width ?? MediaQuery.of(context).size.width,
+            child: widget.styleProps.backgroundDecoration?.call(dropdownWidget) ?? dropdownWidget,
+          ),
+        );
+      },
     );
   }
 }

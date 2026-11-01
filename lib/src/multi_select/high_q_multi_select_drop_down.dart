@@ -13,6 +13,8 @@ class HighQMultiSelectDropDown<T> extends StatefulWidget {
   final Widget? loadingWidget;
   final DropdownButtonProps dropdownButtonProps;
   final ValidatorProps<T> validatorProps;
+  final SelectionLimitProps selectionLimitProps;
+  final GroupProps<T> groupProps;
   final PopupPropsMultiSelection<T> popupProps;
   final MethodLogicProps<T> methodLogicProps;
   final String moreText;
@@ -43,6 +45,8 @@ class HighQMultiSelectDropDown<T> extends StatefulWidget {
     this.clearButtonProps = const ClearButtonProps(),
     this.dropdownButtonProps = const DropdownButtonProps(),
     this.confirmButtonProps = const ConfirmButtonProps(),
+    this.selectionLimitProps = const SelectionLimitProps(),
+    this.groupProps = const GroupProps(),
     this.cancelButtonProps,
     this.selectedItemDecorationPros = const SelectedItemDecorationPros(),
     this.itemsLogicProps = const ItemsLogicProps(),
@@ -474,6 +478,8 @@ class HighQMultiSelectDropDownState<T> extends State<HighQMultiSelectDropDown<T>
       clearButtonProps: widget.clearButtonProps,
       loadingWidget: widget.loadingWidget,
       clearAllSelected: clearAllSelected,
+      selectionLimitProps: widget.selectionLimitProps,
+      groupProps: widget.groupProps,
       onChanged: _handleOnChangeSelectedItems,
     );
   }

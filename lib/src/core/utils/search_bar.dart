@@ -1,4 +1,4 @@
-import 'package:async/async.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package_inkwell_widget.dart';
@@ -74,23 +74,16 @@ class SearchTextFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    CancelableOperation<dynamic>? cancelableOperation;
-
-    void startCancelableOperation() {
-      cancelableOperation = CancelableOperation.fromFuture(
-        Future.delayed(searchDelayDuration),
-      );
-    }
+    Timer? debounceTimer;
 
     return TextField(
       controller: controller,
       focusNode: focusNode,
       cursorColor: cursorColor,
       textAlign: textAlign,
-      onChanged: (value) async {
-        await cancelableOperation?.cancel();
-        startCancelableOperation();
-        await cancelableOperation?.value.whenComplete(() {
+      onChanged: (value) {
+        if (debounceTimer?.isActive ?? false) debounceTimer?.cancel();
+        debounceTimer = Timer(searchDelayDuration, () {
           onChangeComplete?.call(value);
         });
       },

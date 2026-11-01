@@ -12,7 +12,7 @@ class ListViewProps {
   final bool addAutomaticKeepAlives;
   final bool addRepaintBoundaries;
   final bool addSemanticIndexes;
-  final double? cacheExtent;
+  final double? scrollCacheExtent;
   final int? semanticChildCount;
   final DragStartBehavior dragStartBehavior;
   final ScrollViewKeyboardDismissBehavior keyboardDismissBehavior;
@@ -32,7 +32,7 @@ class ListViewProps {
     this.addAutomaticKeepAlives = true,
     this.addRepaintBoundaries = true,
     this.addSemanticIndexes = true,
-    this.cacheExtent,
+    this.scrollCacheExtent,
     this.semanticChildCount,
     this.dragStartBehavior = DragStartBehavior.start,
     this.keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.manual,
@@ -51,7 +51,7 @@ class ListViewProps {
     bool? addAutomaticKeepAlives,
     bool? addRepaintBoundaries,
     bool? addSemanticIndexes,
-    double? cacheExtent,
+    double? scrollCacheExtent,
     int? semanticChildCount,
     DragStartBehavior? dragStartBehavior,
     ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior,
@@ -70,7 +70,7 @@ class ListViewProps {
       addAutomaticKeepAlives: addAutomaticKeepAlives ?? this.addAutomaticKeepAlives,
       addRepaintBoundaries: addRepaintBoundaries ?? this.addRepaintBoundaries,
       addSemanticIndexes: addSemanticIndexes ?? this.addSemanticIndexes,
-      cacheExtent: cacheExtent ?? this.cacheExtent,
+      scrollCacheExtent: scrollCacheExtent ?? this.scrollCacheExtent,
       semanticChildCount: semanticChildCount ?? this.semanticChildCount,
       dragStartBehavior: dragStartBehavior ?? this.dragStartBehavior,
       keyboardDismissBehavior: keyboardDismissBehavior ?? this.keyboardDismissBehavior,

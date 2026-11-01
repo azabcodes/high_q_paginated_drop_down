@@ -13,6 +13,9 @@ class HighQSingleDropDown<T> extends StatefulWidget {
   final IconProps iconProps;
   final StyleProps styleProps;
   final BuilderProps<T> builderProps;
+  final SingleValidatorProps<T> validatorProps;
+  final GroupProps<T> groupProps;
+  final FormFieldSetter<T>? onSaved;
 
   const HighQSingleDropDown({
     super.key,
@@ -26,6 +29,9 @@ class HighQSingleDropDown<T> extends StatefulWidget {
     this.iconProps = const IconProps(),
     this.styleProps = const StyleProps(),
     this.builderProps = const BuilderProps(),
+    this.validatorProps = const SingleValidatorProps(),
+    this.groupProps = const GroupProps(),
+    this.onSaved,
   });
 
   @override
@@ -97,12 +103,28 @@ class _HighQSingleDropDownState<T> extends State<HighQSingleDropDown<T>> {
       shape: widget.styleProps.shape,
       scrollPhysics: widget.styleProps.scrollPhysics,
       listViewPadding: widget.styleProps.listViewPadding,
+      groupProps: widget.groupProps,
     );
 
-    return SizedBox(
-      key: dropdownController.key,
-      width: widget.styleProps.width ?? MediaQuery.of(context).size.width,
-      child: widget.styleProps.backgroundDecoration?.call(dropdownWidget) ?? dropdownWidget,
+    return FormField<T>(
+      initialValue: widget.initialValue,
+      validator: widget.validatorProps.validator,
+      autovalidateMode: widget.validatorProps.autoValidateMode,
+      onSaved: widget.onSaved,
+      builder: (FormFieldState<T> state) {
+        return InputDecorator(
+          decoration: InputDecoration(
+            border: InputBorder.none,
+            contentPadding: EdgeInsets.zero,
+            errorText: state.errorText,
+          ),
+          child: SizedBox(
+            key: dropdownController.key,
+            width: widget.styleProps.width ?? MediaQuery.of(context).size.width,
+            child: widget.styleProps.backgroundDecoration?.call(dropdownWidget) ?? dropdownWidget,
+          ),
+        );
+      },
     );
   }
 }

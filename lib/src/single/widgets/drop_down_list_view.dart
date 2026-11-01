@@ -12,6 +12,7 @@ class DropDownListView<T> extends StatefulWidget {
   final Widget Function(BuildContext context, String searchEntry)? emptyBuilder;
   final ScrollPhysics? scrollPhysics;
   final EdgeInsetsGeometry? listViewPadding;
+  final GroupProps<T> groupProps;
 
   const DropDownListView({
     super.key,
@@ -25,6 +26,7 @@ class DropDownListView<T> extends StatefulWidget {
     this.separatorBuilder,
     this.scrollPhysics,
     this.listViewPadding,
+    this.groupProps = const GroupProps(),
   });
 
   final Widget Function(BuildContext context, int index)? separatorBuilder;
@@ -83,15 +85,64 @@ class _DropDownListViewState<T> extends State<DropDownListView<T>> {
                     itemBuilder: (context, index) {
                       if (index < itemList.length) {
                         final item = itemList.elementAt(index);
-                        return PackageInkwellWidget(
-                          child: item.child!,
-                          onTap: () {
-                            widget.dropdownController.selectedItem.value = item;
-                            widget.onChanged?.call(item.value);
-                            Navigator.pop(context);
-                            item.onTap?.call();
+                        Widget itemWidget = ValueListenableBuilder<int>(
+                          valueListenable: widget.dropdownController.highlightedIndex,
+                          builder: (context, highlightedIndex, child) {
+                            return Container(
+                              color: highlightedIndex == index ? Theme.of(context).highlightColor : Colors.transparent,
+                              child: PackageInkwellWidget(
+                                child: item.child,
+                                onTap: () {
+                                  widget.dropdownController.selectedItem.value = item;
+                                  widget.onChanged?.call(item.value);
+                                  Navigator.pop(context);
+                                  item.onTap?.call();
+                                },
+                              ),
+                            );
                           },
                         );
+
+                        if (widget.groupProps.showGroups && widget.groupProps.groupBy != null && item.value != null) {
+                          final groupName = widget.groupProps.groupBy!(item.value as T);
+
+                          bool isFirstInGroup = index == 0;
+                          if (!isFirstInGroup) {
+                            final prevItem = itemList.elementAt(index - 1);
+                            if (prevItem.value != null) {
+                              isFirstInGroup = widget.groupProps.groupBy!(prevItem.value as T) != groupName;
+                            }
+                          }
+
+                          if (isFirstInGroup) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (widget.groupProps.groupHeaderBuilder != null)
+                                  widget.groupProps.groupHeaderBuilder!(context, groupName)
+                                else
+                                  Padding(
+                                    padding:
+                                        widget.groupProps.groupHeaderPadding ??
+                                        const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                                    child: Text(
+                                      groupName,
+                                      style:
+                                          widget.groupProps.groupHeaderStyle ??
+                                          const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.grey,
+                                          ),
+                                    ),
+                                  ),
+                                itemWidget,
+                              ],
+                            );
+                          }
+                        }
+
+                        return itemWidget;
                       } else {
                         return ValueListenableBuilder(
                           valueListenable: widget.dropdownController.status,

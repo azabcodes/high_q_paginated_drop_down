@@ -40,6 +40,7 @@ class DropDown<T> extends StatelessWidget {
   final ShapeBorder? shape;
   final ScrollPhysics? scrollPhysics;
   final EdgeInsetsGeometry? listViewPadding;
+  final GroupProps<T> groupProps;
 
   const DropDown({
     super.key,
@@ -77,6 +78,7 @@ class DropDown<T> extends StatelessWidget {
     this.shape,
     this.scrollPhysics,
     this.listViewPadding,
+    this.groupProps = const GroupProps(),
   });
 
   @override
@@ -217,6 +219,7 @@ class DropDown<T> extends StatelessWidget {
                   shape: shape,
                   scrollPhysics: scrollPhysics,
                   listViewPadding: listViewPadding,
+                  groupProps: groupProps,
                 ),
               ),
             ],

@@ -6,7 +6,7 @@ import 'package:high_q_paginated_drop_down/high_q_paginated_drop_down.dart';
 class MultiSelectExample extends StatelessWidget {
   final MultiSelectController<AnimeDataModel> controller;
 
-  const MultiSelectExample({Key? key, required this.controller}) : super(key: key);
+  const MultiSelectExample({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {

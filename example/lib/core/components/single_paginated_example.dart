@@ -6,7 +6,7 @@ import 'package:high_q_paginated_drop_down/high_q_paginated_drop_down.dart';
 class SinglePaginatedExample extends StatelessWidget {
   final HighQPaginatedDropdownController<AnimeDataModel> controller;
 
-  const SinglePaginatedExample({Key? key, required this.controller}) : super(key: key);
+  const SinglePaginatedExample({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
