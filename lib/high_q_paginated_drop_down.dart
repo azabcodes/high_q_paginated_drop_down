@@ -1,4 +1,4 @@
-library high_q_paginated_drop_down;
+library;
 
 export 'src/single/controllers/high_q_paginated_drop_down_controller.dart';
 export 'src/multi_select/controllers/multi_selection_controller.dart';
