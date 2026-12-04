@@ -5,7 +5,8 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.13.2
+  sdk: ^3.14.0
+  flutter: ">=3.50.1"
 
 
 dependencies:
@@ -14,8 +15,7 @@ dependencies:
   high_q_paginated_drop_down:
     path: ../
   dio: ^5.11.1
-
-
+  material_ui: ^1.12.0
 
 dev_dependencies:
   flutter_test:

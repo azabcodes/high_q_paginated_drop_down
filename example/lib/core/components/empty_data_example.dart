@@ -1,5 +1,5 @@
 import 'package:example/core/model/anime_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:high_q_paginated_drop_down/high_q_paginated_drop_down.dart';
 
 class EmptyDataExample extends StatefulWidget {

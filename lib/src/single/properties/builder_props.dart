@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BuilderProps<T> {
   final Widget Function(BuildContext context, int index)? separatorBuilder;

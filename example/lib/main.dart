@@ -6,7 +6,7 @@ import 'package:example/core/components/grouped_multi_select_example.dart';
 import 'package:example/core/components/single_paginated_example.dart';
 import 'package:example/core/components/single_select_example.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:high_q_paginated_drop_down/high_q_paginated_drop_down.dart';
 
 void main() {

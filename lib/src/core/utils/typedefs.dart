@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef MultiSelectDropDownOnFind<T> = Future<List<T>> Function(String text);
 typedef MultiSelectDropDownItemAsString<T> = String Function(T item);

@@ -5,6 +5,12 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.10] - 2026-12-04
+
+### Changed
+- Migrated Material imports to the official `material_ui` package.
+- Updated the minimum SDK constraints to Dart `^3.14.0` and Flutter `>=3.50.1`.
+
 ## [2.1.9] - 2026-11-01
 
 ### Added
